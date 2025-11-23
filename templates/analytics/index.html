@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Analytics</h1>
+<div class="row g-3">
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Posts<br/><span class="display-6">{{ counts.posts }}</span></div></div></div>
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Likes<br/><span class="display-6">{{ counts.likes }}</span></div></div></div>
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Comentários<br/><span class="display-6">{{ counts.comments }}</span></div></div></div>
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Conexões<br/><span class="display-6">{{ counts.connections }}</span></div></div></div>
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Candidaturas<br/><span class="display-6">{{ counts.applications }}</span></div></div></div>
+  <div class="col-md-2"><div class="card shadow-sm"><div class="card-body">Matrículas<br/><span class="display-6">{{ counts.enrollments }}</span></div></div></div>
+</div>
+<hr/>
+<h5>Publicações nos últimos 7 dias</h5>
+<canvas id="chart" height="100"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('chart');
+new Chart(ctx, { type: 'line', data: { labels: {{ labels|tojson }}, datasets: [{ label: 'Posts', data: {{ values|tojson }}, borderColor: '#93c5fd', fill: false }] }, options: { scales: { y: { beginAtZero: true } } }});
+</script>
+{% endblock %}

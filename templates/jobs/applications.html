@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Minhas candidaturas</h1>
+<table class="table table-striped">
+  <thead><tr><th>Vaga</th><th>Empresa</th><th>Status</th><th>Data</th></tr></thead>
+  <tbody>
+  {% for a in apps %}
+    {% set j = a.job_id and (namespace(job=None), j=none) %}
+    <tr>
+      <td>#{{ a.job_id }}</td>
+      <td>-</td>
+      <td>{{ a.status }}</td>
+      <td>{{ a.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-muted">Você ainda não se candidatou a vagas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <h1 class="h4 mb-0">Minhas conexões</h1>
+        <div class="text-muted small">{{ total }} conexões</div>
+      </div>
+      <form method="get" class="d-flex gap-2">
+        <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="Pesquisar nome, cargo..." />
+        <select class="form-select" name="sort">
+          <option value="recent" {% if sort=='recent' %}selected{% endif %}>Adicionados recentemente</option>
+          <option value="oldest" {% if sort=='oldest' %}selected{% endif %}>Mais antigos</option>
+        </select>
+        <input type="hidden" name="page" value="1" />
+        <input type="hidden" name="per_page" value="{{ per_page }}" />
+        <button class="btn btn-outline-primary" type="submit">Aplicar</button>
+      </form>
+    </div>
+    <div class="list-group">
+      {% for item in peers %}
+      {% set u = item.user %}
+      <div class="list-group-item d-flex align-items-start gap-3">
+        {% if u.avatar_url %}
+        <img src="{{ u.avatar_url }}" class="rounded-circle" style="width:56px;height:56px;object-fit:cover;" />
+        {% else %}
+        <div class="rounded-circle bg-secondary" style="width:56px;height:56px;"></div>
+        {% endif %}
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ u.name or u.email }}</div>
+              <div class="text-muted small">{{ u.title }}</div>
+              <div class="text-muted small">Conexão feita em {{ item.connected_at.strftime('%d/%m/%Y') }}</div>
+            </div>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('messages.with_user', user_id=u.id) }}">Mensagem</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.user_profile', user_id=u.id) }}">Ver perfil</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="list-group-item text-muted">Sem conexões ainda.</div>
+      {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      {% set has_prev = page > 1 %}
+      {% set has_next = (total > page * per_page) %}
+      <a class="btn btn-outline-secondary btn-sm {% if not has_prev %}disabled{% endif %}"
+         href="{{ url_for('connections.index', q=q, sort=sort, page=page-1, per_page=per_page) }}">Anterior</a>
+      <div class="text-muted small">Página {{ page }}{% if total %} de {{ (total + per_page - 1) // per_page }}{% endif %}</div>
+      <a class="btn btn-outline-secondary btn-sm {% if not has_next %}disabled{% endif %}"
+         href="{{ url_for('connections.index', q=q, sort=sort, page=page+1, per_page=per_page) }}">Próxima</a>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5 class="card-title">Convidar por e-mail</h5>
+      <form method="post" action="{{ url_for('connections.invite') }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control" type="email" name="email" placeholder="email@exemplo.com" required />
+        <button class="btn btn-primary" type="submit">Enviar</button>
+      </form>
+    </div></div>
+    <div class="card shadow-sm mt-3"><div class="card-body">
+      <h5 class="card-title">Convites recebidos</h5>
+      <ul class="list-group list-group-flush">
+        {% for r in incoming %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>De: {{ r.sender_id }}</span>
+          <span>
+            <form class="d-inline" method="post" action="{{ url_for('connections.accept', req_id=r.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-success" type="submit">Aceitar</button>
+            </form>
+            <form class="d-inline" method="post" action="{{ url_for('connections.reject', req_id=r.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Recusar</button>
+            </form>
+          </span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nenhum convite pendente.</li>
+        {% endfor %}
+      </ul>
+    </div></div>
+    <div class="card shadow-sm mt-3"><div class="card-body">
+      <h5 class="card-title">Convites enviados</h5>
+      <ul class="list-group list-group-flush">
+        {% for r in outgoing %}
+        <li class="list-group-item">Para: {{ r.receiver_id }} — {{ r.status }}</li>
+        {% else %}
+        <li class="list-group-item text-muted">Nenhum convite enviado.</li>
+        {% endfor %}
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

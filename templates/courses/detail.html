@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-2">{{ course.title }}</h1>
+<div class="mb-2 text-muted">{{ course.provider }}</div>
+<p>{{ course.description }}</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-success" type="submit">Inscrever-se</button>
+</form>
+{% endblock %}

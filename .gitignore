@@ -1,0 +1,19 @@
+# Ambientes virtuais
+venv/
+.venv/
+env/
+
+# Arquivos de cache do Python
+__pycache__/
+*.pyc
+
+# Pasta de instância do Flask (contém segredos e o DB em desenvolvimento)
+instance/
+
+# Arquivos de ambiente
+.env
+.flaskenv
+
+# Arquivos de IDE
+.idea/
+.vscode/

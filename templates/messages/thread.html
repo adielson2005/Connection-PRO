@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Conversa com {{ peer and (peer.name or peer.email) or 'Usuário ' ~ peer.id }}</h1>
+<div class="card shadow-sm mb-3"><div class="card-body" style="max-height: 50vh; overflow-y: auto;">
+  {% for m in msgs %}
+    <div class="mb-2">
+      <div class="small text-muted">{{ m.created_at.strftime('%d/%m/%Y %H:%M') }} — {{ 'Você' if m.sender_id == current_user.id else (peer and (peer.name or peer.email) or m.sender_id) }}</div>
+      <div>{{ m.content }}</div>
+    </div>
+  {% else %}
+    <div class="text-muted">Sem mensagens ainda.</div>
+  {% endfor %}
+</div></div>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.content(class_='form-control', rows=3) }}</div>
+  {{ form.submit(class_='btn btn-primary') }}
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-4">Meu Perfil</h1>
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.name.label(class_='form-label') }} {{ form.name(class_='form-control') }}</div>
+            <div class="col-md-6">{{ form.title.label(class_='form-label') }} {{ form.title(class_='form-control') }}</div>
+            <div class="col-md-6">{{ form.industry.label(class_='form-label') }} {{ form.industry(class_='form-control') }}</div>
+            <div class="col-md-6">{{ form.avatar.label(class_='form-label') }} {{ form.avatar(class_='form-control') }}</div>
+            <div class="col-12">{{ form.skills.label(class_='form-label') }} {{ form.skills(class_='form-control') }}</div>
+            <div class="col-12">{{ form.bio.label(class_='form-label') }} {{ form.bio(class_='form-control', rows=6) }}</div>
+          </div>
+          <div class="mt-3">
+            {{ form.submit(class_='btn btn-primary') }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

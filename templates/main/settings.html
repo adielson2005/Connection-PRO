@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h1 class="mb-0">Configurações</h1>
+  <div class="text-muted">Gerencie suas preferências de conta e privacidade</div>
+</div>
+
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="card p-3">
+      <nav class="nav flex-column">
+        <a class="nav-link py-2" href="#profile">Perfil</a>
+        <a class="nav-link py-2" href="#security">Segurança</a>
+        <a class="nav-link py-2" href="#notifications">Notificações</a>
+        <a class="nav-link py-2" href="#privacy">Privacidade</a>
+        <a class="nav-link py-2" href="#connected">Contas conectadas</a>
+        <a class="nav-link text-danger py-2" href="#danger">Perigo / Excluir conta</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <!-- Perfil -->
+    <section id="profile" class="mb-4">
+      <div class="card p-3">
+        <h3>Perfil</h3>
+        <p class="small-muted">Atualize suas informações públicas e avatar.</p>
+        <div class="d-flex gap-3 align-items-center">
+          {% if current_user.avatar_url %}
+            <img src="{{ current_user.avatar_url }}" class="rounded-circle" style="width:72px;height:72px;object-fit:cover;" />
+          {% else %}
+            <div class="rounded-circle bg-secondary" style="width:72px;height:72px;"></div>
+          {% endif %}
+          <div>
+            <div class="fw-semibold">{{ current_user.name or current_user.email }}</div>
+            <div class="text-muted small">{{ current_user.title or '' }}</div>
+            <div class="mt-2">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.profile') }}">Editar perfil</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Segurança -->
+    <section id="security" class="mb-4">
+      <div class="card p-3">
+        <h3>Segurança</h3>
+        <p class="small-muted">Troque sua senha ou configure métodos de autenticação.</p>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="{{ url_for('auth.forgot') }}">Redefinir senha</a>
+          <a class="btn btn-outline-secondary" href="#">Ativar autenticação em dois fatores (em breve)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notificações -->
+    <section id="notifications" class="mb-4">
+      <div class="card p-3">
+        <h3>Notificações</h3>
+        <p class="small-muted">Controle quais notificações você recebe.</p>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="form-check form-switch mb-3">
+            {{ form.notif_email(class_='form-check-input') }}
+            {{ form.notif_email.label(class_='form-check-label') }}
+          </div>
+          <div class="mb-3">
+            {{ form.profile_visibility.label(class_='form-label') }}
+            {{ form.profile_visibility(class_='form-select') }}
+          </div>
+          {{ form.submit(class_='btn btn-primary') }}
+        </form>
+      </div>
+    </section>
+
+    <!-- Privacidade -->
+    <section id="privacy" class="mb-4">
+      <div class="card p-3">
+        <h3>Privacidade</h3>
+        <p class="small-muted">Ajuste como outras pessoas veem seu perfil e atividades.</p>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">• Visibilidade do perfil: <strong>{{ current_user.profile_visibility or 'Público' }}</strong></li>
+          <li class="mb-2">• Mostrar conexões: <em>Em breve</em></li>
+          <li class="mb-2">• Histórico de atividades visível para: <em>Em breve</em></li>
+        </ul>
+        <div class="mt-3"><a class="btn btn-sm btn-outline-primary" href="#notifications">Ajustar configurações de visibilidade</a></div>
+      </div>
+    </section>
+
+    <!-- Contas conectadas -->
+    <section id="connected" class="mb-4">
+      <div class="card p-3">
+        <h3>Contas conectadas</h3>
+        <p class="small-muted">Conecte serviços externos para login ou importação de dados.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-dark btn-sm" disabled>Conectar Google (não configurado)</button>
+          <button class="btn btn-outline-dark btn-sm" disabled>Conectar GitHub (não configurado)</button>
+          <button class="btn btn-outline-dark btn-sm" disabled>Conectar LinkedIn (não configurado)</button>
+        </div>
+        <p class="small text-muted mt-2">Integrações serão habilitadas conforme a configuração do servidor.</p>
+      </div>
+    </section>
+
+    <!-- Danger / Delete -->
+    <section id="danger" class="mb-4">
+      <div class="card p-3 border border-danger">
+        <h3 class="text-danger">Perigo: Excluir conta</h3>
+        <p class="small-muted">Excluir sua conta remove permanentemente seus dados. Esta ação não pode ser desfeita.</p>
+        <div class="d-flex gap-2">
+          <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Excluir conta</button>
+          <a class="btn btn-outline-secondary" href="mailto:support@example.com">Contatar suporte</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Confirm delete modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmar exclusão</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza de que deseja excluir sua conta? Esta ação é irreversível.</p>
+        <p class="small text-muted">Se desejar, contate o suporte para assistência.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" onclick="alert('A exclusão não está implementada no backend. Contate o suporte.');">Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

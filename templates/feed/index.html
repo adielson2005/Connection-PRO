@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body text-center">
+        {% if current_user.avatar_url %}
+          <img src="{{ current_user.avatar_url }}" class="rounded-circle mb-2" style="width:80px;height:80px;object-fit:cover;"/>
+        {% else %}
+          <div class="rounded-circle bg-secondary mb-2" style="width:80px;height:80px;"></div>
+        {% endif %}
+        <div class="fw-bold">{{ current_user.name or current_user.email }}</div>
+        <div class="text-muted small">{{ current_user.title }}</div>
+        <hr/>
+        <div class="d-flex justify-content-between">
+          <div class="text-muted small">Conexões</div>
+          <div class="small">{{ connections_count }}</div>
+        </div>
+        <div class="d-flex justify-content-between">
+          <div class="text-muted small">Publicações</div>
+          <div class="small">{{ posts_count }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Acesso rápido</div>
+        <div class="d-grid gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('jobs.saved') }}">Vagas salvas</a>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('messages.inbox') }}">Mensagens</a>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('connections.index') }}">Conexões</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    <div class="card mb-3 composer-card">
+      <div class="card-body d-flex gap-3">
+        {% if current_user.avatar_url %}
+          <img src="{{ current_user.avatar_url }}" class="rounded-circle" style="width:56px;height:56px;object-fit:cover;"/>
+        {% else %}
+          <div class="rounded-circle bg-secondary" style="width:56px;height:56px;"></div>
+        {% endif %}
+        <form method="post" action="{{ url_for('feed.index') }}" enctype="multipart/form-data" class="w-100" id="composer">
+          {{ form.hidden_tag() }}
+          {{ form.content(class_='form-control composer-text mb-2', rows=3, placeholder='Compartilhe algo com sua rede...') }}
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2 align-items-center">
+              <label class="btn btn-sm btn-outline-secondary btn-attach mb-0">
+                <i class="bi bi-image"></i>
+                <input type="file" name="image" class="d-none">
+              </label>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="composer-emoji"><i class="bi bi-emoji-smile"></i></button>
+            </div>
+            {{ form.submit(class_='btn btn-primary') }}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="feedList">
+      {% if posts %}
+        {% for p in posts %}
+        {% set author = authors.get(p.user_id) %}
+        <div class="card shadow-sm mb-3 post-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-2">
+              {% if author and author.avatar_url %}
+                <img src="{{ author.avatar_url }}" class="rounded-circle me-2" style="width:48px;height:48px;object-fit:cover;"/>
+              {% else %}
+                <div class="rounded-circle bg-secondary me-2" style="width:48px;height:48px;"></div>
+              {% endif %}
+              <div>
+                <div class="post-author">{{ author and (author.name or author.email) or ('Usuário #' ~ p.user_id) }}</div>
+                <div class="post-prof small text-muted">{{ author and author.title }}</div>
+                <div class="small text-muted">{{ p.created_at.strftime('%d/%m/%Y %H:%M') if p.created_at else '' }}</div>
+              </div>
+            </div>
+
+            <div class="mb-2 post-text">{{ p.content }}</div>
+            {% if p.image_url %}
+              <img src="{{ p.image_url }}" class="post-image mb-2 rounded-lg" alt="imagem do post">
+            {% endif %}
+
+            <div class="d-flex align-items-center justify-content-between mb-2 post-actions">
+              <div class="d-flex gap-2 align-items-center">
+                <form method="post" action="{{ url_for('feed.like', post_id=p.id) }}" class="like-form d-inline" data-post-id="{{ p.id }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-action btn-like" type="submit" aria-pressed="false" title="Curtir">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-7-4.6-9-7.2C1.2 11.6 3 6 7 4.6 9 3.8 11.5 5 12 6.2c.5-1.2 3-2.4 5-1.6 4 1.4 5.8 7 4 9.2C19 16.4 12 21 12 21z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="d-none d-sm-inline ms-1">Curtir</span>
+                  </button>
+                </form>
+
+                <button class="btn-action btn-comment" data-target="#c{{ p.id }}" title="Comentar">
+                  <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="ms-1 d-none d-sm-inline">Comentar</span>
+                </button>
+
+                <div class="btn-group">
+                  <button class="btn-action btn-share dropdown-toggle" type="button" id="shareBtn{{ p.id }}" data-bs-toggle="dropdown" aria-expanded="false" title="Compartilhar">
+                    <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6l-4-4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2v13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="ms-1 d-none d-sm-inline">Compartilhar</span>
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="shareBtn{{ p.id }}">
+                    <li><a class="dropdown-item share-external" href="#" data-post-id="{{ p.id }}">Compartilhar externamente</a></li>
+                    <li><a class="dropdown-item share-inapp" href="#" data-post-id="{{ p.id }}">Compartilhar em uma conversa</a></li>
+                    <li><a class="dropdown-item copy-link" href="#" data-post-id="{{ p.id }}">Copiar conteúdo</a></li>
+                  </ul>
+                </div>
+
+                <button class="btn-save btn-save-{{ p.id }}" data-post-id="{{ p.id }}" title="Salvar">
+                  <svg class="action-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h9a2 2 0 0 1 2 2v16l-7-3-7 3V4a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="ms-1 d-none d-sm-inline">Salvar</span>
+                </button>
+              </div>
+
+              <div class="small text-muted" id="likes-count-{{ p.id }}">{{ likes_count.get(p.id, 0) }} curtidas • {{ comments_count.get(p.id, 0) }} comentários</div>
+            </div>
+
+            <div class="mt-2">
+              {% for c in first_comments.get(p.id, []) %}
+              {% set ca = comment_authors.get(c.user_id) %}
+              <div class="d-flex align-items-start gap-2 mb-2">
+                {% if ca and ca.avatar_url %}
+                  <img src="{{ ca.avatar_url }}" class="rounded-circle" style="width:32px;height:32px;object-fit:cover;" />
+                {% else %}
+                  <div class="rounded-circle bg-secondary" style="width:32px;height:32px;"></div>
+                {% endif %}
+                <div class="flex-grow-1">
+                  <div class="bg-body-tertiary p-2 rounded">
+                    <div class="fw-semibold small">{{ ca and (ca.name or ca.email) or ('Usuário #' ~ c.user_id) }}</div>
+                    <div style="white-space:pre-wrap;">{{ c.content }}</div>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 mt-1">
+                    <div class="text-muted small">{{ c.created_at.strftime('%d/%m/%Y %H:%M') if c.created_at else '' }}</div>
+                    <div class="text-muted small">• {{ comment_likes_count.get(c.id, 0) }} curtidas</div>
+                    <form method="post" action="{{ url_for('feed.comment_like', comment_id=c.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-link btn-sm p-0">Curtir</button>
+                    </form>
+                    <a class="small text-decoration-none" data-bs-toggle="collapse" href="#replies-{{ c.id }}" role="button" aria-expanded="false" aria-controls="replies-{{ c.id }}">Responder</a>
+                    {% if replies_by_parent.get(c.id) %}
+                      <a class="small text-decoration-none" data-bs-toggle="collapse" href="#replies-{{ c.id }}" role="button" aria-expanded="false" aria-controls="replies-{{ c.id }}">Ver respostas ({{ replies_by_parent[c.id]|length }})</a>
+                    {% endif %}
+                  </div>
+                  <div class="collapse mt-2" id="replies-{{ c.id }}">
+                    {% for r in replies_by_parent.get(c.id, []) %}
+                    {% set ra = comment_authors.get(r.user_id) %}
+                    <div class="d-flex align-items-start gap-2 mb-2 ms-4">
+                      {% if ra and ra.avatar_url %}
+                        <img src="{{ ra.avatar_url }}" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;" />
+                      {% else %}
+                        <div class="rounded-circle bg-secondary" style="width:28px;height:28px;"></div>
+                      {% endif %}
+                      <div class="flex-grow-1">
+                        <div class="bg-body-tertiary p-2 rounded">
+                          <div class="fw-semibold small">{{ ra and (ra.name or ra.email) or ('Usuário #' ~ r.user_id) }}</div>
+                          <div style="white-space:pre-wrap;">{{ r.content }}</div>
+                        </div>
+                        <div class="text-muted small mt-1">{{ r.created_at.strftime('%d/%m/%Y %H:%M') if r.created_at else '' }}</div>
+                      </div>
+                    </div>
+                    {% endfor %}
+                    <form method="post" action="{{ url_for('feed.comment_reply', post_id=p.id, parent_id=c.id) }}" class="d-flex gap-2 ms-4">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      {% if reply_forms.get(c.id) %}
+                        {{ reply_forms.get(c.id).content(class_='form-control', rows=1, placeholder='Responder...') }}
+                        {{ reply_forms.get(c.id).submit(class_='btn btn-sm btn-secondary') }}
+                      {% endif %}
+                    </form>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            {% if rest_comments.get(p.id) %}
+              <a class="text-decoration-none small" data-bs-toggle="collapse" href="#more-comments-{{ p.id }}" role="button" aria-expanded="false" aria-controls="more-comments-{{ p.id }}">Ver mais comentários ({{ rest_comments[p.id]|length }})</a>
+              <div class="collapse mt-2" id="more-comments-{{ p.id }}">
+                {% for c in rest_comments.get(p.id, []) %}
+                  {% set ca = comment_authors.get(c.user_id) %}
+                  <div class="d-flex align-items-start gap-2 mb-2">
+                    {% if ca and ca.avatar_url %}
+                      <img src="{{ ca.avatar_url }}" class="rounded-circle" style="width:32px;height:32px;object-fit:cover;" />
+                    {% else %}
+                      <div class="rounded-circle bg-secondary" style="width:32px;height:32px;"></div>
+                    {% endif %}
+                    <div class="flex-grow-1">
+                      <div class="bg-body-tertiary p-2 rounded">
+                        <div class="fw-semibold small">{{ ca and (ca.name or ca.email) or ('Usuário #' ~ c.user_id) }}</div>
+                        <div style="white-space:pre-wrap;">{{ c.content }}</div>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 mt-1">
+                        <div class="text-muted small">{{ c.created_at.strftime('%d/%m/%Y %H:%M') if c.created_at else '' }}</div>
+                        <div class="text-muted small">• {{ comment_likes_count.get(c.id, 0) }} curtidas</div>
+                        <form method="post" action="{{ url_for('feed.comment_like', comment_id=c.id) }}" class="d-inline">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-link btn-sm p-0">Curtir</button>
+                        </form>
+                        <a class="small text-decoration-none" data-bs-toggle="collapse" href="#replies-{{ c.id }}" role="button" aria-expanded="false" aria-controls="replies-{{ c.id }}">Responder</a>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div id="c{{ p.id }}" class="mt-2">
+              <form method="post" action="{{ url_for('feed.comment', post_id=p.id) }}" class="d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if comments_forms.get(p.id) %}
+                  {{ comments_forms.get(p.id).content(class_='form-control', rows=1, placeholder='Escreva um comentário...') }}
+                  {{ comments_forms.get(p.id).submit(class_='btn btn-sm btn-secondary') }}
+                {% endif %}
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted">Nenhum post ainda.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Share modal (generic) -->
+<div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content share-modal">
+      <div class="modal-header">
+        <h5 class="modal-title">Compartilhar</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small-muted">Escolha um contato para compartilhar dentro da aplicação, ou use as opções externas.</p>
+        <div class="list-group">
+          {% for s in suggestions %}
+            <div class="share-recipient list-group-item list-group-item-action" data-user-id="{{ s.id }}">
+              <img src="{{ s.avatar_url or url_for('static', filename='images/logo-placeholder.svg') }}" class="rounded-circle me-2" style="width:36px;height:36px;object-fit:cover;" />
+              <div>
+                <div class="fw-semibold">{{ s.name or s.email }}</div>
+                <div class="small text-muted">{{ s.title or '' }}</div>
+              </div>
+            </div>
+          {% else %}
+            <div class="text-muted">Nenhuma sugestão disponível.</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  (function(){
+    // Like optimistic UI + fetch
+    document.querySelectorAll('.like-form').forEach(function(form){
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        var btn = form.querySelector('.btn-like');
+        if (!btn) return;
+        var postId = form.dataset.postId;
+        var likesEl = document.getElementById('likes-count-' + postId);
+        var liked = btn.classList.toggle('liked');
+        btn.classList.add('burst');
+        setTimeout(function(){ btn.classList.remove('burst'); }, 400);
+        if (likesEl){
+          var parts = likesEl.textContent.split(' curtidas');
+          var count = parseInt(parts[0]) || 0;
+          count = liked ? count + 1 : Math.max(0, count - 1);
+          var commentPart = likesEl.textContent.split(' • ')[1] || '';
+          likesEl.textContent = count + ' curtidas' + (commentPart ? ' • ' + commentPart : '');
+        }
+        try{ fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' }).catch(function(){}); }catch(e){}
+      });
+    });
+
+    // Comment toggle
+    document.querySelectorAll('.btn-comment').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var target = btn.getAttribute('data-target');
+        var el = document.querySelector(target);
+        if (!el) return;
+        var inst = bootstrap.Collapse.getOrCreateInstance(el);
+        inst.toggle();
+        if (!el.classList.contains('show')) setTimeout(function(){ var ta = el.querySelector('textarea, input'); if (ta) ta.focus(); }, 260);
+      });
+    });
+
+    // Save/bookmark using localStorage
+    function getSavedKey(){ return 'cp_saved_posts_v1'; }
+    function loadSaved(){ try{ return JSON.parse(localStorage.getItem(getSavedKey()) || '[]'); }catch(e){ return []; } }
+    function saveSaved(arr){ localStorage.setItem(getSavedKey(), JSON.stringify(arr)); }
+    function isSaved(postId){ return loadSaved().indexOf(String(postId)) !== -1; }
+    function toggleSave(postId, btn){ var arr = loadSaved(); var sid = String(postId); var idx = arr.indexOf(sid); if (idx === -1){ arr.push(sid); btn.classList.add('saved'); } else { arr.splice(idx,1); btn.classList.remove('saved'); } saveSaved(arr); }
+    // initialize save buttons
+    document.querySelectorAll('[class^="btn-save"]').forEach(function(btn){
+      var pid = btn.dataset.postId;
+      if (isSaved(pid)) btn.classList.add('saved');
+      btn.addEventListener('click', function(e){ e.preventDefault(); toggleSave(pid, btn); });
+    });
+
+    // Share actions (external / copy / in-app)
+    function getPostText(postId){
+      var el = document.querySelector('#likes-count-'+postId);
+      if (!el) return '';
+      var cardBody = el.closest('.post-card');
+      if (!cardBody) return '';
+      var txt = cardBody.querySelector('.post-text');
+      return txt ? txt.textContent.trim() : '';
+    }
+
+    document.querySelectorAll('.share-external').forEach(function(a){
+      a.addEventListener('click', function(e){ e.preventDefault(); var pid = this.dataset.postId; var text = getPostText(pid) || ''; if (navigator.share){ navigator.share({ title: 'Compartilhar post', text: text }).catch(function(){}); } else { navigator.clipboard.writeText(text || window.location.href).then(function(){ alert('Conteúdo copiado. Cole onde quiser.'); }).catch(function(){ alert('Não foi possível compartilhar.'); }); } });
+    });
+
+    document.querySelectorAll('.copy-link').forEach(function(a){
+      a.addEventListener('click', function(e){ e.preventDefault(); var pid = this.dataset.postId; var txt = getPostText(pid) || window.location.href; navigator.clipboard.writeText(txt).then(function(){ alert('Conteúdo copiado para a área de transferência.'); }).catch(function(){ alert('Erro ao copiar.'); }); });
+    });
+
+    // in-app share: open modal, copy content to clipboard and redirect to messages.with_user when user clicks recipient
+    var currentSharePost = null;
+    document.querySelectorAll('.share-inapp').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); currentSharePost = this.dataset.postId; var m = new bootstrap.Modal(document.getElementById('shareModal')); m.show(); }); });
+
+    document.querySelectorAll('.share-recipient').forEach(function(item){ item.addEventListener('click', function(){ var uid = this.dataset.userId; if (!currentSharePost) return; var txt = getPostText(currentSharePost) || ''; navigator.clipboard.writeText(txt).then(function(){ var url = '{{ url_for("messages.with_user", user_id=0) }}'.replace('/0', '/'+uid); window.open(url, '_blank'); alert('Conteúdo copiado. Abra a conversa e cole para enviar.'); }).catch(function(){ var url = '{{ url_for("messages.with_user", user_id=0) }}'.replace('/0', '/'+uid); window.open(url, '_blank'); alert('Abra a conversa e cole o conteúdo manualmente.'); }); var modalEl = document.getElementById('shareModal'); var modal = bootstrap.Modal.getInstance(modalEl); if (modal) modal.hide(); }); });
+
+  })();
+</script>
+{% endblock %}

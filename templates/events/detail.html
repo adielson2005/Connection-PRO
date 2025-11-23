@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-2">{{ event.title }}</h1>
+<div class="text-muted mb-3">{{ event.kind }} — {{ event.starts_at and event.starts_at.strftime('%d/%m/%Y %H:%M') or 'a definir' }}</div>
+<p>{{ event.description }}</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-success" type="submit">Inscrever-se</button>
+</form>
+{% endblock %}

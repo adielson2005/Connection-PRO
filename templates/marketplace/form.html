@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">{{ title }}</h1>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" class="row g-3">
+      {{ form.hidden_tag() }}
+      <div class="col-md-8">
+        <label class="form-label">{{ form.title.label }}</label>
+        {{ form.title(class_='form-control', placeholder='Título do anúncio') }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.price.label }}</label>
+        {{ form.price(class_='form-control', placeholder='0,00') }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.image.label }}</label>
+        {{ form.image(class_='form-control') }}
+        <div class="form-text">Formatos: jpg, png, webp, gif</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.location.label }}</label>
+        {{ form.location(class_='form-control', placeholder='Cidade, Estado') }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">{{ form.condition.label }}</label>
+        {{ form.condition(class_='form-select') }}
+      </div>
+      <div class="col-md-9">
+        <label class="form-label">{{ form.category.label }}</label>
+        {{ form.category(class_='form-control', placeholder='Ex.: Eletrônicos, Móveis, etc.') }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.description.label }}</label>
+        {{ form.description(class_='form-control', rows=5, placeholder='Descrição detalhada do item') }}
+      </div>
+      <div class="col-12 d-flex gap-2">
+        {{ form.submit(class_='btn btn-primary') }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('marketplace.index') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

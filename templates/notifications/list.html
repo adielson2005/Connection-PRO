@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="mb-0">Notificações</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('notifications.preferences') }}">Preferências</a>
+    <form method="post" action="{{ url_for('notifications.mark_all_read') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">Marcar todas como lidas</button>
+    </form>
+  </div>
+  </div>
+
+<ul class="list-group">
+  {% for n in notes %}
+  <li class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}list-group-item-warning{% endif %}">
+    <div>
+      <div class="fw-semibold">{{ n.type }}</div>
+      <div class="small text-muted">{{ n.created_at.strftime('%d/%m/%Y %H:%M') }}</div>
+      <div>
+        {% if n.url %}
+          <a href="{{ n.url }}">{{ n.data }}</a>
+        {% else %}
+          {{ n.data }}
+        {% endif %}
+      </div>
+    </div>
+    {% if not n.is_read %}
+    <form method="post" action="{{ url_for('notifications.mark_read', note_id=n.id) }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Marcar como lida</button>
+    </form>
+    {% endif %}
+  </li>
+  {% else %}
+    <div class="text-muted">Sem notificações.</div>
+  {% endfor %}
+  </ul>
+{% endblock %}

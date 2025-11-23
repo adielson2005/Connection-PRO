@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h1 class="h4 mb-0">Mensagens</h1>
+      <a class="btn btn-sm btn-primary" href="{{ url_for('messages.new') }}">Nova</a>
+    </div>
+    <div class="list-group">
+      {% for it in items %}
+      <a class="list-group-item list-group-item-action {% if selected and selected.id == it.thread.id %}active{% endif %}" href="{{ url_for('messages.inbox', t=it.thread.id) }}">
+        <div class="fw-semibold">{{ it.peer and (it.peer.name or it.peer.email) or 'Usuário ' ~ (it.peer and it.peer.id or '') }}</div>
+        <div class="small text-muted">{{ it.last and (it.last.content[:50] ~ (it.last.content|length>50 and '...' or '')) or '' }}</div>
+      </a>
+      {% else %}
+      <div class="list-group-item text-muted">Sem conversas.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if selected %}
+    <div class="card shadow-sm mb-2"><div class="card-body">
+      <div class="fw-semibold">{{ peer and (peer.name or peer.email) }}</div>
+    </div></div>
+    <div class="card shadow-sm mb-2"><div class="card-body" style="max-height:50vh;overflow:auto;">
+      {% for m in msgs %}
+      <div class="mb-2">
+        <div class="small text-muted">{{ m.created_at.strftime('%d/%m/%Y %H:%M') }} — {{ 'Você' if m.sender_id == current_user.id else (peer and (peer.name or peer.email) or m.sender_id) }}</div>
+        <div>{{ m.content }}</div>
+      </div>
+      {% else %}
+      <div class="text-muted">Sem mensagens ainda.</div>
+      {% endfor %}
+    </div></div>
+    <form method="post" action="{{ url_for('messages.thread', thread_id=selected.id) }}" class="d-flex gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ form.content(class_='form-control', rows=2, placeholder='Escreva uma mensagem...') }}
+      {{ form.submit(class_='btn btn-primary') }}
+    </form>
+    {% else %}
+      <div class="text-muted">Selecione uma conversa à esquerda.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

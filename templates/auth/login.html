@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-center">
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm rounded-lg">
+      <div class="card-body p-4">
+        <div class="text-center mb-3">
+          <img src="{{ url_for('static', filename='images/ConnectionPro.jpg') }}" alt="logo" style="width:72px;height:72px;object-fit:cover;border-radius:12px;"/>
+          <h2 class="mt-2 mb-1">Entrar</h2>
+          <p class="small-muted">Acesse sua conta ConnectionPro</p>
+        </div>
+
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.email.label(class_='form-label') }}
+            {{ form.email(class_='form-control') }}
+            {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-3 password-wrapper">
+            {{ form.password.label(class_='form-label') }}
+            <div class="input-group">
+              {{ form.password(class_='form-control', id='password') }}
+              <button type="button" class="password-toggle-btn btn btn-outline-secondary" aria-label="Mostrar senha">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            {% for e in form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="form-check mb-3">
+            {{ form.remember(class_='form-check-input') }}
+            {{ form.remember.label(class_='form-check-label') }}
+          </div>
+
+          <div class="d-grid gap-2">
+            {{ form.submit(class_='btn btn-primary btn-lg') }}
+          </div>
+
+          <div class="mt-3 d-flex justify-content-between">
+            <a class="btn btn-link" href="{{ url_for('auth.forgot') }}">Esqueci minha senha</a>
+            <a class="btn btn-link" href="{{ url_for('auth.register') }}">Criar conta</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  (function(){
+    function initToggle(btnSelector){
+      var btn = document.querySelector(btnSelector);
+      if (!btn) return;
+      btn.addEventListener('click', function(){
+        var input = btn.closest('.input-group').querySelector('input[type="password"], input[type="text"]');
+        if (!input) return;
+        if (input.type === 'password'){
+          input.type = 'text';
+          btn.querySelector('i').classList.remove('bi-eye');
+          btn.querySelector('i').classList.add('bi-eye-slash');
+          btn.setAttribute('aria-label','Ocultar senha');
+        } else {
+          input.type = 'password';
+          btn.querySelector('i').classList.remove('bi-eye-slash');
+          btn.querySelector('i').classList.add('bi-eye');
+          btn.setAttribute('aria-label','Mostrar senha');
+        }
+      });
+    }
+    initToggle('.password-toggle-btn');
+  })();
+</script>
+{% endblock %}

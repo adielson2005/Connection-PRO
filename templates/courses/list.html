@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Cursos</h1>
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ c.title }}</h5>
+        <div class="text-muted small mb-2">{{ c.provider }}</div>
+        <p class="card-text flex-grow-1">{{ (c.description or '')[:160] }}{% if c.description and c.description|length > 160 %}...{% endif %}</p>
+        <a class="btn btn-primary mt-auto" href="{{ url_for('courses.detail', course_id=c.id) }}">Ver detalhes</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <div class="text-muted">Nenhum curso cadastrado.</div>
+  {% endfor %}
+</div>
+{% endblock %}

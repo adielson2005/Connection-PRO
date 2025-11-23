@@ -1,0 +1,373 @@
+:root{
+  /* Identidade visual principal */
+  --topbar-height: 64px; /* altura do topo (usar em padding/scroll offsets) */
+  --primary: #1A73E8; /* azul vibrante (primária) */
+  --primary-600: #165fc4;
+  --text: #1F1F1F; /* texto principal */
+  --bg: #E7E9EB; /* background claro */
+  --card: #FFFFFF; /* branco puro */
+  --premium: #5B4BFF; /* detalhes premium */
+  --overlay: rgba(0,0,0,0.12); /* preto translúcido 12% */
+  --muted: #8b8f96; /* cinza suave para textos secundários */
+
+  /* formas e motion */
+  --radius: 14px; /* borda arredondada padrão */
+  --radius-lg: 20px; /* bordas maiores */
+  --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  --ease: 0.2s ease-out;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: Inter, 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
+  line-height: 1.5;
+  font-size:15px; /* corpo 15px */
+  padding-top: var(--topbar-height); /* espaço para topbar fixa */
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Ensure in-page anchors and browser scrolling account for the fixed topbar */
+html { scroll-padding-top: var(--topbar-height); }
+
+/* Topbar */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--card);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  display:flex;
+  align-items:center;
+  z-index: 1030;
+}
+.topbar .container { display:flex; align-items:center; gap:12px; }
+.topbar .brand { font-weight:600; color:var(--text); font-size:18px; }
+.topbar .icon-btn { background:transparent;border:0;padding:6px;border-radius:10px;color:var(--muted); transition: color var(--ease), background var(--ease); }
+.topbar .icon-btn:hover { background: var(--overlay); color:var(--text); }
+
+/* Logo placed visually on top of the topbar */
+.brand-logo {
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  margin-right:10px;
+  border-radius:8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  transform: translateY(-8px); /* levanta um pouco sobre a barra */
+}
+
+@media (max-width: 575.98px) {
+  .brand-logo { display: none !important; }
+}
+
+/* ícones outline: manter stroke atual e sem preenchimento */
+.icon-outline svg { display:block; width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.5; }
+
+/* Cards */
+.card { background: var(--card); box-shadow: var(--card-shadow); border: none; border-radius: var(--radius); transition: box-shadow var(--ease), transform var(--ease); }
+.card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.09); transform: translateY(-2px); }
+
+/* Stories */
+.stories { display:flex; gap:12px; overflow-x:auto; padding:12px 0; }
+.story { display:flex; flex-direction:column; align-items:center; width:72px; text-align:center; font-size:13px; }
+.story .avatar { width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--card); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.story .avatar:focus, .story .avatar:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+/* Feed post */
+.post-author { font-size:18px; font-weight:600; } /* título 18px (Semibold) */
+.post-prof { font-size:14px; color:var(--muted); }
+.post-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* webkit fallback */
+  line-clamp: 2; /* propriedade padrão para compatibilidade */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.post-text.expanded {
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+.post-actions .btn { border-radius:8px; transition: background var(--ease), color var(--ease); }
+
+/* Floating action button */
+.fab {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(26,115,232,0.18);
+  text-decoration: none;
+  font-weight:600;
+  transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+}
+.fab:hover { background: var(--primary-600); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(26,115,232,0.18); }
+
+/* small helpers */
+.text-muted { color: var(--muted) !important; }
+
+/* ensure images in posts fit */
+.post-image { width:100%; height:auto; border-radius:var(--radius); }
+
+/* Animations and entrance effects */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(26,115,232,0.12);} 70% { box-shadow: 0 0 0 8px rgba(26,115,232,0);} 100% { box-shadow: 0 0 0 0 rgba(26,115,232,0);} }
+
+.post-card { opacity:0; transform: translateY(8px); }
+.post-card.in-view { animation: fadeUp 360ms cubic-bezier(.2,.8,.2,1) forwards; }
+
+/* subtle hover for action buttons */
+.post-actions .btn-outline-secondary { transition: background var(--ease), color var(--ease), transform var(--ease); }
+.post-actions .btn-outline-secondary:hover { background: rgba(0,0,0,0.04); transform: translateY(-2px); }
+
+/* composer focus effect */
+#composer .form-control:focus { box-shadow: 0 6px 20px rgba(26,115,232,0.08); border-color: var(--primary); }
+
+/* skeleton loading for posts (optional) */
+.skeleton { background: linear-gradient(90deg,#f0f0f0 25%, #e8e8e8 37%, #f0f0f0 63%); background-size: 400% 100%; animation: shimmer 1.2s linear infinite; border-radius: 8px; }
+@keyframes shimmer { 0%{ background-position: 200% 0 } 100%{ background-position: -200% 0 } }
+
+/* responsive polish: center column max width */
+.container { max-width: 1180px; }
+
+/* large-brand feel: subtle topbar shadow */
+.topbar { box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+
+/* micro-interactions for FAB */
+.fab:active { transform: translateY(-1px) scale(0.995); }
+
+/* smoother scroll behavior for FAB -> composer */
+html { scroll-behavior: smooth; }
+
+/* prevent text selection while dragging open the sidebar */
+.no-select, .no-select * { user-select: none !important; }
+
+/* Sidebar */
+.sidebar {
+  /* Make the sidebar scroll with the page instead of being fixed.
+     Use sticky on desktop to keep it visible below the topbar and
+     allow internal scrolling if content overflows. Mobile rules still
+     hide the sidebar as before. */
+  position: sticky;
+  top: 64px; /* abaixo do topbar */
+  left: 0;
+  width: 260px;
+  height: calc(100vh - 64px);
+  overflow: auto;
+  background: var(--card);
+  border-right: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+  padding: 18px 12px;
+  z-index: 1200;
+  transform: translateX(-100%); /* escondida por padrão (à esquerda) on small screens */
+  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+.sidebar .nav { display:flex; flex-direction:column; gap:6px; }
+.sidebar .nav a { display:flex; align-items:center; gap:12px; padding:10px 12px; color:var(--text); border-radius:10px; text-decoration:none; transition: background var(--ease), color var(--ease), transform var(--ease); }
+.sidebar .nav a .bi { font-size:18px; color:var(--muted); }
+.sidebar .nav a:hover { background: rgba(0,0,0,0.03); transform: translateX(-3px); }
+.sidebar .nav a.active { background: linear-gradient(90deg,var(--primary),var(--premium)); color:#fff; }
+.sidebar .nav a.active .bi { color: #fff; }
+
+/* push content to the right when sidebar visible (default: no margin) */
+.main-with-sidebar-right { margin-right: 0; }
+.main-with-sidebar-left { margin-left: 0; }
+
+/* responsive: hide sidebar on small screens */
+@media (max-width: 991.98px) {
+  .sidebar { display:none; transform: translateX(-100%); }
+  .main-with-sidebar-left { margin-left: 0; }
+  /* Make composer fixed on mobile bottom for quick access */
+  #composer { position: sticky; bottom: 0; z-index: 1010; }
+}
+
+/* Desktop: show sidebar by default and push content */
+@media (min-width: 992px) {
+  .sidebar { transform: translateX(0); }
+  .main-with-sidebar-left { margin-left: 260px; /* Deve ser igual à largura da sidebar */ }
+  .overlay-backdrop { display: none !important; }
+}
+
+/* Global main/content spacing tweaks to avoid content being cut or too close to topbar */
+.main-with-sidebar-left, .main-with-sidebar-right, main.container {
+  padding-top: 12px; /* keep a small breathing space between topbar and content */
+  padding-bottom: 28px;
+}
+
+/* Make headings a bit more compact vertically but with consistent spacing */
+h1, h2, h3, h4 {
+  margin-top: 0.25rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Ensure cards and primary blocks have consistent top spacing */
+.container > *:first-child { margin-top: 6px; }
+
+/* Slightly increase minimum spacing for sections to avoid visual crowding */
+.section { padding-top: 10px; padding-bottom: 10px; }
+
+/* Mobile overlay state when sidebar is toggled */
+body.sidebar-open-left .sidebar {
+  transform: translateX(0);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+body.sidebar-open-left .overlay-backdrop { display:block; position:fixed; inset:64px 0 0 0; background: rgba(0,0,0,0.28); z-index: 1090; }
+
+/* ensure overlay-backdrop hidden by default */
+.overlay-backdrop { display:none; }
+
+/* Sidebar header inside */
+.sidebar-header { padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.04); }
+.sidebar .nav ul li a { color: var(--text); display:block; padding:10px 8px; border-radius:8px; }
+.sidebar .nav ul li a .bi { font-size:18px; color:var(--muted); }
+.sidebar .nav ul li a:hover { background: rgba(0,0,0,0.03); }
+.sidebar .nav ul li a.active, .sidebar .nav ul li a.active:hover { background: linear-gradient(90deg,var(--primary),var(--premium)); color:#fff; }
+.sidebar .nav ul li a.active .bi { color:#fff; }
+
+/* close button mobile */
+#sidebarCloseMobile { border:0; background:transparent; color:var(--muted); }
+#sidebarCloseMobile:focus { outline: none; }
+
+/* sidebar handle (visible on desktop) */
+.sidebar-handle {
+  position: fixed;
+  left: 12px;
+  top: 12px; /* canto superior-esquerdo conforme pedido */
+  transform: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  display:flex; align-items:center; justify-content:center;
+  z-index: 1250;
+  border: 1px solid rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+}
+.sidebar-handle:hover { transform: translateY(-50%) scale(1.02); box-shadow: 0 10px 26px rgba(0,0,0,0.08); }
+.sidebar-handle .bi { color: var(--muted); font-size:18px; }
+
+@media (max-width: 991.98px) {
+  .sidebar-handle { display: none !important; }
+}
+
+/* Em desktop, o sidebar é exibido por padrão; esconder o handle para evitar sobreposição
+   (se você quiser que o handle apareça no desktop quando a sidebar estiver colapsada,
+   podemos tornar a sidebar colapsável e mostrar o handle então) */
+@media (min-width: 992px) {
+  .sidebar-handle { display: none !important; }
+}
+
+/* Global components */
+h1,h2,h3,h4 { color:var(--text); font-weight:600; }
+.btn { border-radius: calc(var(--radius) - 4px); }
+.rounded-lg { border-radius: var(--radius-lg) !important; }
+
+/* Premium accent utility */
+.badge-premium { background: linear-gradient(90deg,var(--premium),var(--primary)); color:#fff; }
+
+/* subtle overlay utility */
+.overlay-dark { background: var(--overlay); }
+
+/* outline icon helper to make SVGs look consistent */
+.icon-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; }
+
+/* accessibility focus */
+.icon-btn:focus { outline: 3px solid rgba(26,115,232,0.12); outline-offset: 3px; }
+
+/* Estilo para o container do campo de senha */
+.password-wrapper {
+  position: relative;
+}
+
+/* Botão para visualizar a senha */
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px;
+}
+
+/* Feed / Composer improvements */
+.composer-card { border-radius: 16px; }
+.composer-text { min-height: 72px; resize: vertical; }
+.btn-attach { display:flex; align-items:center; gap:6px; }
+
+/* Animated like button */
+.btn-like { display:inline-flex; align-items:center; gap:6px; background: transparent; border: 1px solid rgba(0,0,0,0.06); transition: transform .18s cubic-bezier(.2,.9,.2,1), background .18s; }
+.btn-like i { transition: transform .18s ease, color .18s ease; }
+.btn-like:hover { transform: translateY(-3px); background: rgba(26,115,232,0.06); }
+.btn-like.liked { background: linear-gradient(90deg,var(--primary),var(--premium)); color: #fff; border-color: transparent; }
+.btn-like.liked i { transform: scale(1.06); color: #fff; }
+
+@keyframes pop { 0%{ transform: scale(.9); opacity:0 } 60%{ transform: scale(1.12); opacity:1 } 100%{ transform: scale(1); opacity:1 } }
+.btn-like.burst { animation: pop 360ms cubic-bezier(.2,.8,.2,1); }
+
+/* Custom icons & action group */
+.action-icon { width:20px; height:20px; display:inline-block; vertical-align:middle; }
+.btn-action { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; border:1px solid rgba(0,0,0,0.04); background:transparent; color:var(--muted); transition: background var(--ease), transform var(--ease); }
+.btn-action:hover { background: rgba(0,0,0,0.04); color:var(--text); transform: translateY(-2px); }
+
+/* Save/bookmark button */
+.btn-save { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; border:1px solid rgba(0,0,0,0.04); background:transparent; color:var(--muted); }
+.btn-save.saved { background: rgba(91,75,255,0.12); color: var(--premium); border-color: rgba(91,75,255,0.18); }
+
+/* Share dropdown / modal tweaks */
+.share-modal .card { max-width:720px; margin: 0 auto; }
+.share-recipient { display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; cursor:pointer; }
+.share-recipient:hover { background: rgba(0,0,0,0.03); }
+
+/* small label helpers */
+.small-muted { font-size:13px; color:var(--muted); }
+
+/* Post card tweaks */
+.post-card { padding: 0; overflow: visible; }
+.post-card .card-body { padding: 16px; }
+
+/* Small responsive tweaks */
+@media (max-width: 575.98px) {
+  .composer-text { min-height: 56px; }
+  .btn-like span { display: none; }
+}
+
+/* Additional global polish: background gradient, search form, FAB tweaks and subtle text color */
+body::before{
+  content: '';
+  position: fixed; inset:0; z-index:-1;
+  background: linear-gradient(180deg, rgba(91,75,255,0.02), rgba(26,115,232,0.01));
+}
+
+.search-form .form-control { border-radius: 999px; padding-left:12px; padding-right:12px; border:1px solid rgba(0,0,0,0.06); box-shadow: none; }
+.search-form .form-control:focus { box-shadow: 0 8px 26px rgba(26,115,232,0.06); }
+
+.brand { display:inline-block; font-size:18px; margin-left:6px; }
+
+.fab { display:inline-flex; align-items:center; gap:8px; }
+.lead { color: #4b5563; }
+
+/* highlight animation for active sidebar item when auto-scrolled into view */
+.sidebar .nav a.active-visible {
+  box-shadow: 0 10px 30px rgba(91,75,255,0.12);
+  transform: translateX(-4px);
+  transition: box-shadow 360ms ease, transform 260ms ease;
+}
+
+
+/* small responsive FAB tweak */
+@media (max-width:575.98px){ .fab{ padding:10px 12px; font-size:14px; } }
+
+

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Eventos e Webinars</h1>
+<ul class="list-group">
+  {% for e in events %}
+  <a class="list-group-item list-group-item-action" href="{{ url_for('events.detail', event_id=e.id) }}">
+    {{ e.title }} — {{ e.kind }} — {{ e.starts_at and e.starts_at.strftime('%d/%m/%Y %H:%M') or 'a definir' }}
+  </a>
+  {% else %}
+  <li class="list-group-item text-muted">Sem eventos.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

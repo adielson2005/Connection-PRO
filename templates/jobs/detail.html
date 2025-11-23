@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-1">{{ job.title }}</h1>
+<div class="text-muted mb-3">{{ job.company }} • {{ job.location }} • {{ job.work_mode }} • {{ job.employment_type }}</div>
+<p>{{ job.description }}</p>
+<hr/>
+<div class="mb-3">
+  <form method="post" action="{{ url_for('jobs.save', job_id=job.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-primary" type="submit">Salvar/Remover dos Salvos</button>
+    <a class="btn btn-link" href="{{ url_for('jobs.saved') }}">Ver vagas salvas</a>
+  </form>
+</div>
+<h5>Candidatar-se</h5>
+<form method="post" enctype="multipart/form-data">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.cover_letter.label(class_='form-label') }} {{ form.cover_letter(class_='form-control', rows=4) }}</div>
+  <div class="mb-3">{{ form.resume.label(class_='form-label') }} {{ form.resume(class_='form-control') }}</div>
+  {{ form.submit(class_='btn btn-success') }}
+</form>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Connection A.I.</h1>
+<div class="card shadow-sm mb-3"><div class="card-body" id="chat-thread" data-empty="{{ '1' if not msgs else '0' }}" style="max-height:50vh;overflow:auto;">
+  {% for m in msgs %}
+  <div class="chat-row {{ m.role }}">
+    <div class="chat-bubble {{ 'from-user' if m.role=='user' else 'from-assistant' }}">
+      <div>{{ m.content }}</div>
+      <div class="chat-meta">{{ m.created_at.strftime('%d/%m/%Y %H:%M') }} — {{ m.role }}</div>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-muted" data-empty-indicator>Inicie uma conversa.</div>
+  {% endfor %}
+</div></div>
+<form method="post" action="{{ url_for('ai.chat') }}" class="row g-2 align-items-center" id="ai-chat-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-2">
+    <select class="form-select" name="topic">
+      <option value="geral">Geral</option>
+      <option value="ciencia">Ciência</option>
+      <option value="tecnologia">Tecnologia</option>
+      <option value="esportes">Esportes</option>
+    </select>
+  </div>
+  <div class="col-md-8"><input class="form-control" type="text" name="content" placeholder="Escreva sua mensagem" required /></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Enviar</button></div>
+</form>
+<div class="text-danger small mt-2 d-none" id="ai-chat-error"></div>
+<script>
+(function() {
+  const form = document.getElementById('ai-chat-form');
+  if (!form) return;
+  const input = form.querySelector('input[name="content"]');
+  const csrf = form.querySelector('input[name="csrf_token"]');
+  const submit = form.querySelector('button[type="submit"]');
+  const thread = document.getElementById('chat-thread');
+  const errorBox = document.getElementById('ai-chat-error');
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"]|'/g, function(ch) {
+      switch (ch) {
+        case '&': return '&amp;';
+        case '<': return '&lt;';
+        case '>': return '&gt;';
+        case '"': return '&quot;';
+        default: return '&#39;';
+      }
+    });
+  }
+
+  function formatTimestamp(date) {
+    return date.toLocaleString('pt-BR', { hour12: false });
+  }
+
+  function removeEmptyIndicator() {
+    if (thread.dataset.empty === '1') {
+      const empty = thread.querySelector('[data-empty-indicator]');
+      if (empty) empty.remove();
+      thread.dataset.empty = '0';
+    }
+  }
+
+  function appendMessage(roleLabel, content, timestamp, extraClass) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'mb-2' + (extraClass ? ' ' + extraClass : '');
+    wrapper.innerHTML = '<div class="small text-muted">' + escapeHtml(timestamp) + ' — ' + escapeHtml(roleLabel) + '</div><div>' + escapeHtml(content) + '</div>';
+    thread.appendChild(wrapper);
+    thread.scrollTop = thread.scrollHeight;
+    return wrapper;
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('d-none');
+  }
+
+  function clearError() {
+    errorBox.textContent = '';
+    errorBox.classList.add('d-none');
+  }
+
+  form.addEventListener('submit', async function(evt) {
+    evt.preventDefault();
+    clearError();
+    const content = input.value.trim();
+    if (!content) return;
+    // Capture form data BEFORE disabling inputs (disabled fields are not submitted)
+    const formData = new FormData(form);
+    formData.set('content', content);
+    removeEmptyIndicator();
+    submit.disabled = true;
+    input.disabled = true;
+    const timestamp = formatTimestamp(new Date());
+    const userRow = document.createElement('div');
+    userRow.className = 'chat-row user';
+    userRow.innerHTML = '<div class="chat-bubble from-user"><div>' + escapeHtml(content) + '</div><div class="chat-meta">' + escapeHtml(timestamp) + ' — você</div></div>';
+    thread.appendChild(userRow);
+
+    const thinking = document.createElement('div');
+    thinking.className = 'chat-row assistant';
+    thinking.innerHTML = '<div class="chat-bubble from-assistant text-muted d-flex align-items-center gap-2"><div class="spinner-border spinner-border-sm text-primary" role="status"></div><div>Pensando...</div></div>';
+    thread.appendChild(thinking);
+    thread.scrollTop = thread.scrollHeight;
+
+    try {
+      const response = await fetch(form.getAttribute('action') || window.location.pathname, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': csrf ? csrf.value : ''
+        },
+        credentials: 'same-origin',
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok || data.error) {
+        throw new Error(data.error || 'Erro ao enviar mensagem');
+      }
+      thinking.className = 'chat-row assistant';
+      thinking.innerHTML = '<div class="chat-bubble from-assistant"><div>' + escapeHtml(data.assistant.content) + '</div><div class="chat-meta">' + escapeHtml(data.assistant.created_at) + ' — ' + escapeHtml(data.assistant.role) + '</div></div>';
+    } catch (error) {
+      thinking.className = 'chat-row assistant';
+      thinking.innerHTML = '<div class="chat-bubble from-assistant text-danger">' + escapeHtml(error.message || 'Falha ao contactar a IA.') + '</div>';
+      showError('Falha ao contactar a IA. Tente novamente.');
+    } finally {
+      input.value = '';
+      input.disabled = false;
+      submit.disabled = false;
+      input.focus();
+    }
+  });
+})();
+</script>
+{% endblock %}

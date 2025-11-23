@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-3">Preferências de Notificações</h1>
+<form method="post" class="card p-3 shadow-sm">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row row-cols-1 row-cols-md-2 g-2">
+    {% for t in known %}
+    <div class="col">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="pref-{{ t }}" name="{{ t }}" {% if prefs.get(t, True) %}checked{% endif %}>
+        <label class="form-check-label" for="pref-{{ t }}">{{ t }}</label>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-3">
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a class="btn btn-secondary" href="{{ url_for('notifications.index') }}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

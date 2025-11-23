@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Verifique seu e-mail</h1>
+<p>Se necessário, enviaremos um e-mail com instruções.</p>
+<form method="post" novalidate>
+  {% if form %}
+  {{ form.hidden_tag() }}
+  <div class="mb-3">
+    {{ form.email.label(class_='form-label') }}
+    {{ form.email(class_='form-control') }}
+    {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+  </div>
+  {{ form.submit(class_='btn btn-primary') }}
+  {% endif %}
+</form>
+{% if dev_link %}
+<div class="alert alert-warning mt-3">
+  Link (dev): <a href="{{ dev_link }}">{{ dev_link }}</a>
+</div>
+{% endif %}
+{% endblock %}

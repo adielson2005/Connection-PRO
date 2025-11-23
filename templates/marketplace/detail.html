@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      {% if p.main_image_url %}
+      <img src="{{ p.main_image_url }}" class="card-img-top" style="max-height:420px;object-fit:cover;" />
+      {% endif %}
+      <div class="card-body">
+        <h2 class="h4 mb-1">{{ p.title }}</h2>
+        <div class="text-muted small mb-2">{{ p.category }} • {{ p.condition }} • {{ p.location }}</div>
+        <div class="h4 mb-3">R$ {{ '%.2f'|format(p.price or 0) }}</div>
+        <div style="white-space:pre-wrap;">{{ p.description }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body d-flex align-items-center gap-3">
+        {% if seller and seller.avatar_url %}
+        <img src="{{ seller.avatar_url }}" class="rounded-circle" style="width:56px;height:56px;object-fit:cover;" />
+        {% else %}
+        <div class="rounded-circle bg-secondary" style="width:56px;height:56px;"></div>
+        {% endif %}
+        <div class="flex-grow-1">
+          <div class="fw-semibold">{{ seller and (seller.name or seller.email) or 'Vendedor' }}</div>
+          <div class="text-muted small">Anunciado em {{ p.created_at.strftime('%d/%m/%Y') }}</div>
+        </div>
+        {% if p.seller_id == current_user.id %}
+          <form method="post" action="{{ url_for('marketplace.mark_sold', product_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-secondary" {% if p.is_sold %}disabled{% endif %} type="submit">Marcar como vendido</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% if p.seller_id != current_user.id %}
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Enviar mensagem ao vendedor</div>
+        <form method="post" action="{{ url_for('marketplace.message_seller', product_id=p.id) }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ form.content(class_='form-control', rows=2, placeholder='Olá! Está disponível?') }}
+          {{ form.submit(class_='btn btn-primary') }}
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
