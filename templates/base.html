@@ -72,10 +72,12 @@
       <nav class="nav" role="navigation" aria-label="Navegação principal">
         <ul class="list-unstyled mb-0">
           <li><a href="{{ url_for('feed.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'feed.index' else '' }}"><i class="bi bi-house"></i><span class="ms-2">Feed</span></a></li>
+          <li><a href="{{ url_for('network.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep and _ep.startswith('network') else '' }}"><i class="bi bi-person-video3"></i><span class="ms-2">Networking</span></a></li>
           <li><a href="{{ url_for('connections.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'connections.index' else '' }}"><i class="bi bi-people"></i><span class="ms-2">Conexões</span></a></li>
           <li><a href="{{ url_for('messages.inbox') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep and _ep.startswith('messages') else '' }}"><i class="bi bi-chat-dots"></i><span class="ms-2">Chat</span></a></li>
           <li><a href="{{ url_for('marketplace.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'marketplace.index' else '' }}"><i class="bi bi-shop"></i><span class="ms-2">Marketplace</span></a></li>
           <li><a href="{{ url_for('jobs.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'jobs.index' else '' }}"><i class="bi bi-briefcase"></i><span class="ms-2">Vagas</span></a></li>
+          <li><a href="{{ url_for('resume.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep and _ep.startswith('resume') else '' }}"><i class="bi bi-file-earmark-text"></i><span class="ms-2">Currículos</span></a></li>
           <li><a href="{{ url_for('billing.plus') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'billing.plus' else '' }}"><i class="bi bi-star"></i><span class="ms-2">Plus</span></a></li>
           <li><a href="{{ url_for('search.index') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'search.index' else '' }}"><i class="bi bi-search"></i><span class="ms-2">Buscar</span></a></li>
           <li><a href="{{ url_for('ai.chat') }}" class="nav-item d-flex align-items-center {{ 'active' if _ep == 'ai.chat' else '' }}"><i class="bi bi-robot"></i><span class="ms-2">A.I.</span></a></li>

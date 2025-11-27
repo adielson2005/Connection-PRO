@@ -138,6 +138,9 @@ html { scroll-padding-top: var(--topbar-height); }
 /* responsive polish: center column max width */
 .container { max-width: 1180px; }
 
+/* Ensure media and images don't overflow their containers */
+img, iframe, embed, object, video { max-width: 100%; height: auto; }
+
 /* large-brand feel: subtle topbar shadow */
 .topbar { box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
 
@@ -194,6 +197,23 @@ html { scroll-behavior: smooth; }
   .sidebar { transform: translateX(0); }
   .main-with-sidebar-left { margin-left: 260px; /* Deve ser igual à largura da sidebar */ }
   .overlay-backdrop { display: none !important; }
+
+  /* On desktop, ensure the inner .container uses the remaining width next to the sidebar
+     while keeping horizontal padding. This prevents the main content from being squeezed
+     or overflowing when the sidebar is present. */
+  main.main-with-sidebar-left > .container {
+    box-sizing: border-box;
+    max-width: calc(100% - 260px);
+    width: auto;
+    margin-left: 0;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+/* For very wide screens give the content some max width for readability */
+@media (min-width: 1400px) {
+  main.main-with-sidebar-left > .container { max-width: calc(1400px - 260px); }
 }
 
 /* Global main/content spacing tweaks to avoid content being cut or too close to topbar */

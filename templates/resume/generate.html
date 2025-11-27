@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="mb-0">Gerar Currículo com IA</h1>
+      <p class="text-muted mb-0">Preencha suas informações para criar um currículo profissional</p>
+    </div>
+    <a href="{{ url_for('resume.index') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Voltar
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" novalidate>
+            <div class="mb-3">
+              <label for="name" class="form-label">Nome Completo *</label>
+              <input type="text" class="form-control" id="name" name="name" value="{{ name or '' }}" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="professional_title" class="form-label">Título Profissional *</label>
+              <input type="text" class="form-control" id="professional_title" name="professional_title" 
+                     placeholder="Ex: Desenvolvedor Full Stack" value="{{ professional_title or '' }}" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="summary" class="form-label">Resumo Profissional</label>
+              <textarea class="form-control" id="summary" name="summary" rows="3" 
+                        placeholder="Breve descrição sobre você, objetivos profissionais, etc.">{{ summary or '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="experience" class="form-label">Experiência Profissional *</label>
+              <textarea class="form-control" id="experience" name="experience" rows="4" required
+                        placeholder="Descreva suas experiências profissionais (empresa, cargo, período, responsabilidades)">{{ experience or '' }}</textarea>
+              <small class="text-muted">Separe múltiplas experiências com quebras de linha</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="education" class="form-label">Educação/Formação *</label>
+              <textarea class="form-control" id="education" name="education" rows="3" required
+                        placeholder="Cursos, graduação, certificações (instituição, curso, período)">{{ education or '' }}</textarea>
+            </div>
+
+            <div class="mb-4">
+              <label for="skills" class="form-label">Habilidades/Competências</label>
+              <textarea class="form-control" id="skills" name="skills" rows="2"
+                        placeholder="Listar principais skills (ex: Python, JavaScript, Liderança, etc.)">{{ skills or '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-magic me-2"></i>Gerar Currículo
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      {% if generated_resume %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Currículo Gerado</h6>
+            <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard()">
+              <i class="bi bi-clipboard me-1"></i>Copiar
+            </button>
+          </div>
+          <div class="card-body">
+            <div id="resumeContent" class="resume-preview" style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size:13px; line-height:1.6;">
+{{ generated_resume }}
+            </div>
+          </div>
+          <div class="card-footer bg-light d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-primary" onclick="downloadResume()">
+              <i class="bi bi-download me-1"></i>Baixar (TXT)
+            </button>
+            <form method="post" action="{{ url_for('resume.export_resume', format_type='pdf') }}" style="display:inline;">
+              {{ csrf_token() }}
+              <input type="hidden" name="resume_text" value="{{ generated_resume }}">
+              <button type="submit" class="btn btn-sm btn-danger">
+                <i class="bi bi-file-pdf me-1"></i>PDF
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('resume.export_resume', format_type='png') }}" style="display:inline;">
+              {{ csrf_token() }}
+              <input type="hidden" name="resume_text" value="{{ generated_resume }}">
+              <button type="submit" class="btn btn-sm btn-info">
+                <i class="bi bi-image me-1"></i>PNG
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('resume.export_resume', format_type='jpeg') }}" style="display:inline;">
+              {{ csrf_token() }}
+              <input type="hidden" name="resume_text" value="{{ generated_resume }}">
+              <button type="submit" class="btn btn-sm btn-warning">
+                <i class="bi bi-image me-1"></i>JPEG
+              </button>
+            </form>
+            <a href="{{ url_for('resume.analyze') }}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-search me-1"></i>Analisar este Currículo
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-info d-flex align-items-center">
+          <i class="bi bi-info-circle me-3" style="font-size:24px"></i>
+          <div>
+            <strong>Seu currículo aparecerá aqui</strong>
+            <p class="mb-0 small">Após preencher o formulário e clicar em "Gerar Currículo", a IA criará um documento profissional formatado.</p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+function copyToClipboard(){
+  var content = document.getElementById('resumeContent').textContent;
+  navigator.clipboard.writeText(content).then(function(){
+    alert('Currículo copiado para a área de transferência!');
+  });
+}
+
+function downloadResume(){
+  var content = document.getElementById('resumeContent').textContent;
+  var blob = new Blob([content], {type: 'text/plain'});
+  var url = window.URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'curriculo.txt';
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+}
+</script>
+{% endblock %}

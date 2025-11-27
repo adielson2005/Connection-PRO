@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="mb-0">Analisar Currículo com IA</h1>
+      <p class="text-muted mb-0">Receba feedback detalhado para melhorar seu currículo</p>
+    </div>
+    <a href="{{ url_for('resume.index') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Voltar
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-light">
+          <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Insira seu Currículo</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            <div class="mb-3">
+              <label for="resume_text" class="form-label">Texto do Currículo *</label>
+              <textarea class="form-control" id="resume_text" name="resume_text" rows="8" required
+                        placeholder="Cole aqui o texto do seu currículo para análise">{{ uploaded_resume or '' }}</textarea>
+              <small class="text-muted">Pode ser em qualquer formato (cópia de arquivo Word, PDF, etc.)</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="job_description" class="form-label">Descrição da Vaga (Opcional)</label>
+              <textarea class="form-control" id="job_description" name="job_description" rows="6"
+                        placeholder="Cole aqui a descrição da vaga para análise de compatibilidade">{{ job_description or '' }}</textarea>
+              <small class="text-muted">Deixe em branco se desejar análise geral do currículo</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-search me-2"></i>Analisar Currículo
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      {% if analysis %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <h6 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Análise e Recomendações</h6>
+          </div>
+          <div class="card-body">
+            <div class="analysis-content" style="white-space: pre-wrap; line-height: 1.7; font-size: 14px;">
+{{ analysis }}
+            </div>
+          </div>
+          <div class="card-footer bg-light">
+            <button class="btn btn-sm btn-outline-secondary" onclick="copyAnalysis()">
+              <i class="bi bi-clipboard me-1"></i>Copiar Análise
+            </button>
+            {% if uploaded_resume %}
+            <div class="btn-group ms-2" role="group" aria-label="Exportar currículo">
+              <form method="post" action="{{ url_for('resume.export_resume', format_type='pdf') }}" style="display:inline;">
+                {{ csrf_token() }}
+                <input type="hidden" name="resume_text" value="{{ uploaded_resume }}">
+                <button type="submit" class="btn btn-sm btn-danger">
+                  <i class="bi bi-file-pdf me-1"></i>PDF
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('resume.export_resume', format_type='png') }}" style="display:inline;">
+                {{ csrf_token() }}
+                <input type="hidden" name="resume_text" value="{{ uploaded_resume }}">
+                <button type="submit" class="btn btn-sm btn-info">
+                  <i class="bi bi-image me-1"></i>PNG
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('resume.export_resume', format_type='jpeg') }}" style="display:inline;">
+                {{ csrf_token() }}
+                <input type="hidden" name="resume_text" value="{{ uploaded_resume }}">
+                <button type="submit" class="btn btn-sm btn-warning">
+                  <i class="bi bi-image me-1"></i>JPEG
+                </button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="alert alert-info d-flex align-items-center">
+          <i class="bi bi-lightbulb me-3" style="font-size:24px"></i>
+          <div>
+            <strong>Análise aparecerá aqui</strong>
+            <p class="mb-0 small">Após inserir seu currículo e clicar em "Analisar Currículo", você receberá feedback detalhado sobre pontos positivos, áreas de melhoria e recomendações práticas.</p>
+          </div>
+        </div>
+
+        <div class="alert alert-light border mt-3">
+          <h6 class="mb-2"><i class="bi bi-info-circle me-2"></i>O que você receberá:</h6>
+          <ul class="small mb-0">
+            <li><strong>Pontos Positivos:</strong> Aspectos fortes do seu currículo</li>
+            <li><strong>Áreas de Melhoria:</strong> O que pode ser melhorado</li>
+            <li><strong>Recomendações:</strong> Ações específicas para otimizar</li>
+            <li><strong>Compatibilidade:</strong> Se inserir descrição da vaga, análise de match</li>
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+function copyAnalysis(){
+  var content = document.querySelector('.analysis-content').textContent;
+  navigator.clipboard.writeText(content).then(function(){
+    alert('Análise copiada para a área de transferência!');
+  });
+}
+</script>
+{% endblock %}

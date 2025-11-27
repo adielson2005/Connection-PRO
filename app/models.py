@@ -27,6 +27,8 @@ class User(UserMixin, db.Model):
     plan = db.Column(db.String(20), default='free')  # free, plus, enterprise
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    mentor_profile = db.relationship('MentorProfile', backref='user', uselist=False, lazy='joined')
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
@@ -248,3 +250,27 @@ class AIChatMessage(db.Model):
     content = db.Column(db.Text, nullable=False)
     topic = db.Column(db.String(50), default='geral')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class MentorProfile(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, unique=True, index=True)
+    is_mentor = db.Column(db.Boolean, default=False, index=True)
+    specialization = db.Column(db.Text, default='') # Ex: "Desenvolvimento de Carreira, Liderança, Marketing Digital"
+    hourly_rate = db.Column(db.Numeric(10, 2), default=0)
+    availability = db.Column(db.Text, default='') # Ex: "Seg-Sex, 18h-22h"
+    is_active = db.Column(db.Boolean, default=True, index=True)
+
+
+class CallSession(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    session_uuid = db.Column(db.String(36), unique=True, nullable=False, index=True)
+    caller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    callee_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    scheduled_time = db.Column(db.DateTime, nullable=False)
+    duration_minutes = db.Column(db.Integer, default=30)
+    status = db.Column(db.String(20), default='scheduled', index=True) # scheduled, completed, canceled
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    caller = db.relationship('User', foreign_keys=[caller_id])
+    callee = db.relationship('User', foreign_keys=[callee_id])

@@ -30,52 +30,43 @@ def create_app(config_name: str | None = None) -> Flask:
     login_manager.login_view = 'auth.login'
 
     # Blueprints
-    from .auth.routes import auth_bp
-    from .main.routes import main_bp
-    from .feed.routes import feed_bp
-    from .jobs.routes import jobs_bp
-    from .courses.routes import courses_bp
-    from .notifications.routes import notifications_bp
-    from .admin.routes import admin_bp
-    from .connections.routes import connections_bp
-    from .messages.routes import messages_bp
-    from .search.routes import search_bp
-    from .ai.routes import ai_bp
-    from .events.routes import events_bp
-    from .marketplace.routes import marketplace_bp
-    from .groups.routes import groups_bp
-    from .billing.routes import billing_bp
-    from .analytics.routes import analytics_bp
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(main_bp)
-    app.register_blueprint(feed_bp)
-    app.register_blueprint(jobs_bp)
-    app.register_blueprint(courses_bp)
-    app.register_blueprint(notifications_bp)
-    app.register_blueprint(admin_bp)
-    app.register_blueprint(connections_bp)
-    app.register_blueprint(messages_bp)
-    app.register_blueprint(search_bp)
-    app.register_blueprint(ai_bp)
-    app.register_blueprint(events_bp)
-    app.register_blueprint(marketplace_bp)
-    app.register_blueprint(groups_bp)
-    app.register_blueprint(billing_bp)
-    app.register_blueprint(analytics_bp)
+    with app.app_context():
+        from .auth.routes import auth_bp
+        from .main.routes import main_bp
+        from .feed.routes import feed_bp
+        from .jobs.routes import jobs_bp
+        from .courses.routes import courses_bp
+        from .notifications.routes import notifications_bp
+        from .admin.routes import admin_bp
+        from .connections.routes import connections_bp
+        from .messages.routes import messages_bp
+        from .search.routes import search_bp
+        from .ai.routes import ai_bp
+        from .events.routes import events_bp
+        from .marketplace.routes import marketplace_bp
+        from .groups.routes import groups_bp
+        from .billing.routes import billing_bp
+        from .analytics.routes import analytics_bp
+        from .resume.routes import resume_bp
+        
+        blueprints = [auth_bp, main_bp, feed_bp, jobs_bp, courses_bp, notifications_bp, admin_bp, connections_bp, messages_bp, search_bp, ai_bp, events_bp, marketplace_bp, groups_bp, billing_bp, analytics_bp, resume_bp]
+        for bp in blueprints:
+            app.register_blueprint(bp)
 
-    # Context processors
-    @app.context_processor
-    def inject_notifications():
-        from flask_login import current_user
-        try:
-            if current_user.is_authenticated:
-                from .models import Notification
-                unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
-            else:
-                unread = 0
-        except Exception:
-            unread = 0
-        return {'notif_unread_count': unread}
+    # # Context processors
+    # # Temporariamente desativado para testar a UI sem o banco de dados
+    # @app.context_processor
+    # def inject_notifications():
+    #     from flask_login import current_user
+    #     try:
+    #         if current_user.is_authenticated:
+    #             from .models import Notification
+    #             unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    #         else:
+    #             unread = 0
+    #     except Exception:
+    #         unread = 0
+    #     return {'notif_unread_count': unread}
 
     # Error handlers
     @app.errorhandler(404)
